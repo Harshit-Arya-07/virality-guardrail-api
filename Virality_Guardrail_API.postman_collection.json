@@ -1,8 +1,7 @@
 {
 	"info": {
 		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-		"name": "Virality & Guardrail API",
-		"description": "Complete Postman collection for the Spring Boot Virality & Guardrail API microservice. Covers all endpoints including health check, post creation, comments with bot guardrails, likes, and virality scoring.",
+		"name": "Virality Guardrail API",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -14,10 +13,10 @@
 	],
 	"item": [
 		{
-			"name": "Health Check",
+			"name": "Health",
 			"item": [
 				{
-					"name": "GET /health",
+					"name": "Health Check",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -25,8 +24,7 @@
 							"raw": "{{baseUrl}}/health",
 							"host": ["{{baseUrl}}"],
 							"path": ["health"]
-						},
-						"description": "Check if the API service is running."
+						}
 					},
 					"response": []
 				}
@@ -36,7 +34,7 @@
 			"name": "Posts",
 			"item": [
 				{
-					"name": "Create Post (Human User)",
+					"name": "Create Post - User",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -47,19 +45,18 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 1,\n    \"authorType\": \"USER\",\n    \"content\": \"Hello world! This is my first post.\"\n}"
+							"raw": "{\n    \"authorId\": 1,\n    \"authorType\": \"USER\",\n    \"content\": \"My first post here\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts"]
-						},
-						"description": "Create a new post authored by a human user. Note the returned 'id' — you'll need it as postId for subsequent requests."
+						}
 					},
 					"response": []
 				},
 				{
-					"name": "Create Post (Bot)",
+					"name": "Create Post - Bot",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -70,14 +67,13 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 1,\n    \"authorType\": \"BOT\",\n    \"content\": \"I am a bot posting some interesting content.\"\n}"
+							"raw": "{\n    \"authorId\": 1,\n    \"authorType\": \"BOT\",\n    \"content\": \"Bot generated post\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts"]
-						},
-						"description": "Create a new post authored by a bot."
+						}
 					},
 					"response": []
 				}
@@ -87,7 +83,7 @@
 			"name": "Comments",
 			"item": [
 				{
-					"name": "Add Comment (Human - Top Level)",
+					"name": "Human Comment",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -98,19 +94,18 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 2,\n    \"authorType\": \"USER\",\n    \"content\": \"Great post! I totally agree with this.\",\n    \"depthLevel\": 0,\n    \"parentCommentId\": null\n}"
+							"raw": "{\n    \"authorId\": 2,\n    \"authorType\": \"USER\",\n    \"content\": \"Nice post!\",\n    \"depthLevel\": 0,\n    \"parentCommentId\": null\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts/1/comments",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "1", "comments"]
-						},
-						"description": "Add a top-level human comment to post 1. Human comments add +50 virality points."
+						}
 					},
 					"response": []
 				},
 				{
-					"name": "Add Comment (Bot Reply - Passes Guardrails)",
+					"name": "Bot Reply",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -121,19 +116,18 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 10,\n    \"authorType\": \"BOT\",\n    \"content\": \"Thanks for sharing! Very insightful post.\",\n    \"depthLevel\": 1,\n    \"parentCommentId\": 1\n}"
+							"raw": "{\n    \"authorId\": 10,\n    \"authorType\": \"BOT\",\n    \"content\": \"Thanks for the post\",\n    \"depthLevel\": 1,\n    \"parentCommentId\": 1\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts/1/comments",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "1", "comments"]
-						},
-						"description": "Bot replies to post 1. This should pass all guardrails (horizontal cap, vertical cap, cooldown). Bot reply adds +1 virality point."
+						}
 					},
 					"response": []
 				},
 				{
-					"name": "Add Comment (Bot - Cooldown Test, should 429)",
+					"name": "Bot Cooldown Test (429)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -144,19 +138,18 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 10,\n    \"authorType\": \"BOT\",\n    \"content\": \"Trying to reply again within cooldown.\",\n    \"depthLevel\": 1,\n    \"parentCommentId\": 1\n}"
+							"raw": "{\n    \"authorId\": 10,\n    \"authorType\": \"BOT\",\n    \"content\": \"Trying again\",\n    \"depthLevel\": 1,\n    \"parentCommentId\": 1\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts/1/comments",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "1", "comments"]
-						},
-						"description": "Same bot (authorId=10) tries to reply to the same post again within 10 minutes. Expected: 429 Too Many Requests with 'Cooldown active' error."
+						}
 					},
 					"response": []
 				},
 				{
-					"name": "Add Comment (Bot - Vertical Cap Test, should 422)",
+					"name": "Vertical Cap Test (422)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -167,19 +160,18 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 20,\n    \"authorType\": \"BOT\",\n    \"content\": \"This reply is nested way too deep!\",\n    \"depthLevel\": 25,\n    \"parentCommentId\": 1\n}"
+							"raw": "{\n    \"authorId\": 20,\n    \"authorType\": \"BOT\",\n    \"content\": \"Too deep\",\n    \"depthLevel\": 25,\n    \"parentCommentId\": 1\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts/1/comments",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "1", "comments"]
-						},
-						"description": "Bot tries to comment at depth 25 (exceeds max depth of 20). Expected: 422 Unprocessable Entity with 'Vertical cap exceeded' error."
+						}
 					},
 					"response": []
 				},
 				{
-					"name": "Add Comment (Bot - Different Bot, should pass)",
+					"name": "Different Bot Reply",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -190,14 +182,13 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 11,\n    \"authorType\": \"BOT\",\n    \"content\": \"A different bot chiming in!\",\n    \"depthLevel\": 1,\n    \"parentCommentId\": 1\n}"
+							"raw": "{\n    \"authorId\": 11,\n    \"authorType\": \"BOT\",\n    \"content\": \"Another bot here\",\n    \"depthLevel\": 1,\n    \"parentCommentId\": 1\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts/1/comments",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "1", "comments"]
-						},
-						"description": "A different bot (authorId=11) replies to the same post. Should pass because cooldown is per bot-human pair."
+						}
 					},
 					"response": []
 				}
@@ -207,7 +198,7 @@
 			"name": "Likes & Virality",
 			"item": [
 				{
-					"name": "Like a Post (Human Like = +20 points)",
+					"name": "Like Post",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -224,8 +215,7 @@
 							"raw": "{{baseUrl}}/api/posts/1/like",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "1", "like"]
-						},
-						"description": "Like post 1. Each human like adds +20 virality points. Response includes the updated virality score."
+						}
 					},
 					"response": []
 				},
@@ -238,8 +228,7 @@
 							"raw": "{{baseUrl}}/api/posts/1/virality",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "1", "virality"]
-						},
-						"description": "Get the current virality score for post 1. Score is calculated as: Bot Reply (+1) + Human Like (+20) + Human Comment (+50)."
+						}
 					},
 					"response": []
 				}
@@ -249,7 +238,7 @@
 			"name": "Error Cases",
 			"item": [
 				{
-					"name": "Comment on Non-Existent Post (should 400)",
+					"name": "Comment on Invalid Post (400)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -260,19 +249,18 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"authorId\": 1,\n    \"authorType\": \"USER\",\n    \"content\": \"This post does not exist.\",\n    \"depthLevel\": 0,\n    \"parentCommentId\": null\n}"
+							"raw": "{\n    \"authorId\": 1,\n    \"authorType\": \"USER\",\n    \"content\": \"testing\",\n    \"depthLevel\": 0,\n    \"parentCommentId\": null\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/posts/9999/comments",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts", "9999", "comments"]
-						},
-						"description": "Attempt to comment on a post that does not exist. Expected: 400 Bad Request."
+						}
 					},
 					"response": []
 				},
 				{
-					"name": "Create Post with Empty Content (should 400)",
+					"name": "Empty Content Post (400)",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -289,8 +277,7 @@
 							"raw": "{{baseUrl}}/api/posts",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "posts"]
-						},
-						"description": "Attempt to create a post with blank content. Expected: 400 Bad Request (validation error)."
+						}
 					},
 					"response": []
 				}

@@ -13,12 +13,9 @@ public class OpenApiConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Virality & Guardrail API")
+                        .title("Virality Guardrail API")
                         .version("1.0")
-                        .description("API for managing posts, comments with bot guardrails, and real-time virality scoring.")
-                        .contact(new Contact()
-                                .name("Grid07 Engineering")
-                        )
+                        .description("Posts, comments, bot guardrails, virality scoring")
                 );
     }
 }
